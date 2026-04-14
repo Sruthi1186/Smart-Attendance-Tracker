@@ -1,0 +1,103 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Students Attendance Tracker";
+}
+
+<!-- Header -->
+<div class="header">
+    <h1>Students Attendance Tracker</h1>
+    <p>Add students and mark their attendance below.</p>
+</div>
+
+<!-- Attendance Summary -->
+<div class="card">
+    <h2>Attendance Summary</h2>
+    <div class="summary-grid">
+        <div class="summary-item total">
+            <div class="label">Total Students</div>
+            <div class="count">@Model.TotalStudents</div>
+        </div>
+        <div class="summary-item present">
+            <div class="label">Present</div>
+            <div class="count">@Model.TotalPresent</div>
+        </div>
+        <div class="summary-item absent">
+            <div class="label">Absent</div>
+            <div class="count">@Model.TotalAbsent</div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Form -->
+<div class="card">
+    <h2>Add Student</h2>
+    <form method="post" asp-page-handler="Add">
+        <div class="form-row">
+            <input type="text"
+                   name="NewStudentName"
+                   value="@Model.NewStudentName"
+                   placeholder="Enter student name..."
+                   autocomplete="off" />
+            <button type="submit" class="btn btn-add">Add Student</button>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error-message">@Model.ErrorMessage</div>
+        }
+    </form>
+</div>
+
+<!-- Student List -->
+<div class="card">
+    <h2>Student List</h2>
+
+    @if (Model.Students.Count == 0)
+    {
+        <p class="empty-message">No students added yet. Add a student above to get started.</p>
+    }
+    else
+    {
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td>@student.Id</td>
+                        <td>@student.Name</td>
+                        <td>
+                            @if (student.IsPresent)
+                            {
+                                <span class="status-present">Present</span>
+                            }
+                            else
+                            {
+                                <span class="status-absent">Absent</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <form method="post" asp-page-handler="MarkPresent">
+                                    <input type="hidden" name="id" value="@student.Id" />
+                                    <button type="submit" class="btn btn-present">Mark Present</button>
+                                </form>
+                                <form method="post" asp-page-handler="MarkAbsent">
+                                    <input type="hidden" name="id" value="@student.Id" />
+                                    <button type="submit" class="btn btn-absent">Mark Absent</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
